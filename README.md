@@ -49,10 +49,10 @@ This is a compact visual demo, with approximate material behavior. It has no sel
 
 | Device | Status |
 |---|---|
-| M5StickC Plus | Compiles with ESP32 core 4.0.0; not tested on hardware |
+| M5StickC Plus | ✅ Tested on hardware |
 | Windows PC | Interactive viewer, image export and automated simulation checks |
 
-No external components or network connection are needed. Display dimensions come from M5Unified. Other boards are not claimed as supported until compiled and checked; IMU axis mapping must be verified for each board.
+No external components or network connection are needed. Display dimensions come from M5Unified, so other M5Stack boards should be possible, but they have not been compiled or tested and their IMU axis mapping may differ.
 
 ## Controls
 
