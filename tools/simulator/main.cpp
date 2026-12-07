@@ -4,7 +4,6 @@
 #include "M5Unified.h"
 #include "../../Clothes/Clothes.ino"
 #include "GifWriter.h"
-#include "PngWriter.h"
 #include <chrono>
 #include <filesystem>
 #include <map>
@@ -119,9 +118,34 @@ private:
     int _frames = 0;
 };
 
-void Snapshot(const std::filesystem::path& out, const char* name) {
-    const Frame f = Device();
-    WritePng((out / name).string(), f.pixels, f.w, f.h);
+// Short looping clip of one attachment mode. The cloth settles for two sway periods first,
+// then exactly one period is recorded, so the loop restarts without a visible jump.
+void ModeClip(const std::filesystem::path& out, const char* name, int mode) {
+    constexpr int Frames = 100;  // 4 s at 25 fps.
+    Restart();
+    for (int n = 0; n < mode; ++n) { M5.BtnB.pending = true; Tick(); Tick(); }
+    const float amplitude = mode == 2 ? 40.0f : 30.0f;
+    auto step = [&](int frame) {
+        angle = amplitude * std::sin(2 * Pi * frame / Frames);
+        Tick(); Tick();
+    };
+    for (int frame = 0; frame < 2 * Frames; ++frame) step(frame);
+    Recorder recorder((out / name).string());
+    for (int frame = 0; frame < Frames; ++frame) { step(frame); recorder.Add(); }
+    recorder.Close();
+}
+
+// The fabric hangs, drops onto the floor and stays there briefly before the loop restarts.
+void ReleaseClip(const std::filesystem::path& out) {
+    Restart();
+    for (int n = 0; n < 75; ++n) Tick();
+    Recorder recorder((out / "released.gif").string());
+    for (int frame = 0; frame < 100; ++frame) {
+        if (frame == 20) M5.BtnA.pending = true;
+        Tick(); Tick();
+        recorder.Add();
+    }
+    recorder.Close();
 }
 
 void Export(const std::filesystem::path& out) {
@@ -138,17 +162,10 @@ void Export(const std::filesystem::path& out) {
         recorder.Add();
     }
     recorder.Close();
-    for (int mode = 0; mode < 3; ++mode) {
-        Restart();
-        for (int n = 0; n < mode; ++n) { M5.BtnB.pending = true; Tick(); Tick(); }
-        angle = mode == 2 ? -25.0f : 20.0f;
-        for (int n = 0; n < 100; ++n) Tick();
-        Snapshot(out, mode == 0 ? "corners.png" : mode == 1 ? "edge.png" : "one-corner.png");
-    }
-    Restart();
-    M5.BtnA.pending = true;
-    for (int n = 0; n < 120; ++n) Tick();
-    Snapshot(out, "released.png");
+    ModeClip(out, "corners.gif", 0);
+    ModeClip(out, "edge.gif", 1);
+    ModeClip(out, "one-corner.gif", 2);
+    ReleaseClip(out);
 }
 
 void Require(bool ok, const char* message) {

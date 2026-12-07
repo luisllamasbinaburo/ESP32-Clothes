@@ -9,6 +9,3 @@ ctest --test-dir "$SIM/build" -C Release --output-on-failure
 EXE="$SIM/build/clothes_sim"
 if [ -f "$SIM/build/Release/clothes_sim.exe" ]; then EXE="$SIM/build/Release/clothes_sim.exe"; fi
 "$EXE" "$ROOT/docs/images"
-if command -v magick >/dev/null; then
-  for png in "$ROOT/docs/images/"*.png; do magick "$png" -define png:compression-level=9 "$png"; done
-fi
