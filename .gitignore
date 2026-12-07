@@ -1,0 +1,14 @@
+# Reference project supplied with the prototype (kept unchanged).
+ESP32-VerletRope/
+build/
+**/build/
+.vs/
+.vscode/
+__vm/
+*.bin
+*.elf
+*.o
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
